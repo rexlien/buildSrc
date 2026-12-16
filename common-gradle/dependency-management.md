@@ -28,13 +28,28 @@ at **2.21**, rather than either family's patch version.
 | Jackson 3 BOM | 3.1.7 | 3.1.8 |
 | `com.fasterxml.jackson.core:jackson-annotations` | 2.21 | 2.21, agreed by both fixed BOMs |
 | `at.yawk.lz4:lz4-java` | 1.11.0 / 1.11.2 from Spark/Kafka graphs | 1.11.4 |
-| `com.github.luben:zstd-jni` | 1.5.7-7 / 1.5.6-10 from Spark/Kafka graphs | 1.5.7-14 |
+| `com.github.luben:zstd-jni` | 1.5.7-7 / 1.5.6-10 from Spark/Kafka graphs | 1.6.0-2 |
 | `org.xerial.snappy:snappy-java` | 1.1.10.8 / 1.1.10.7 from Spark/Kafka graphs | 1.1.10.10 |
 | Logback `logback-classic` / `logback-core` | 1.5.38 | 1.6.6, aligned |
 | `net.minidev:json-smart` / `accessors-smart` | 2.6.0 | 2.6.1, aligned |
 | ASM `asm`, `asm-analysis`, `asm-commons`, `asm-tree`, `asm-util` | 9.7.1 (`asm` in test graphs) | 9.11.1, aligned when present |
 | `org.apache.kafka:kafka-clients` | 4.2.2, Boot-managed | 4.2.2, unchanged |
 | `jakarta.validation:jakarta.validation-api` | 3.1.1, Boot-managed | 3.1.1 retained; no published stable fix |
+
+### Spring Boot 4.1.3 security exceptions
+
+The shared buildSrc policy manages the two affected families through their published BOMs.
+
+| Family | Boot 4.1.3 baseline | Fixed BOM | Snyk advisories |
+| --- | --- | --- | --- |
+| Netty | 4.2.20.Final | [4.2.22.Final](https://repo.maven.apache.org/maven2/io/netty/netty-bom/4.2.22.Final/netty-bom-4.2.22.Final.pom) | SNYK-JAVA-IONETTY-24222390, SNYK-JAVA-IONETTY-24222449, SNYK-JAVA-IONETTY-24222450, SNYK-JAVA-IONETTY-24222452 |
+| MongoDB Java driver and BSON | 5.8.1 | [5.14.0](https://repo.maven.apache.org/maven2/org/mongodb/mongodb-driver-bom/5.14.0/mongodb-driver-bom-5.14.0.pom) | SNYK-JAVA-ORGMONGODB-24222489 |
+
+Both MongoDB driver versions declare minimum wire version 8. Verify the
+registered MongoDB 4.2.1 and historical BSON cases on any change. The shared
+buildSrc maintainers can remove these imports when the supported Boot platform
+supplies the fixed family versions and the resolved graphs, scan and compatibility
+checks pass with its defaults.
 
 Published Maven Central POMs verified on 2026-11-03:
 
@@ -84,6 +99,11 @@ Advisories motivating the exceptions (all IDs have the `SNYK-JAVA-` prefix):
 - Zstandard: `COMGITHUBLUBEN-19653585`, `COMGITHUBLUBEN-19659571`,
   `COMGITHUBLUBEN-19659584`, `COMGITHUBLUBEN-19659603`,
   `COMGITHUBLUBEN-19659617`, `COMGITHUBLUBEN-19778368`.
+  The 2026-12-16 scan added `COMGITHUBLUBEN-24387134`,
+  `COMGITHUBLUBEN-24387135`, `COMGITHUBLUBEN-24387136` and
+  `COMGITHUBLUBEN-24387342`. Snyk lists
+  [1.6.0-2](https://repo.maven.apache.org/maven2/com/github/luben/zstd-jni/1.6.0-2/zstd-jni-1.6.0-2.pom)
+  as the fix for all four advisories.
 - Snappy: `ORGXERIALSNAPPY-19778376`, `ORGXERIALSNAPPY-19964087`,
   `ORGXERIALSNAPPY-20825055`, `ORGXERIALSNAPPY-21755437`.
 - Logback: `CHQOSLOGBACK-19882330` (`[0.9.14,1.6.3)`),
@@ -104,10 +124,11 @@ transitives select a fixed version without it. First remove it in a candidate
 change, verify all nine xln dependency graphs (including plugin and fixture loader
 graphs), coherent Jackson families/annotations, Logback/minidev/ASM families,
 one LZ4 provider, Scala 2.13/plain JAR compatibility and relevant behavior tests,
-then rerun unfiltered Snyk scans. Retain Boot and starter-test 4.1.2 while qualifying
-these exceptions. Logging checks must load the actual included appender and
-encoder; JSON checks must exercise JSONPath and generated bean accessors as well
-as strict trailing-input rejection. Existing validation error mapping remains.
+then rerun unfiltered Snyk scans. Verify Boot and starter-test against the
+selected platform while qualifying these exceptions. Logging checks must load
+the actual included appender and encoder. JSON checks must exercise JSONPath,
+generated bean accessors and strict trailing-input rejection. Existing validation
+error mapping remains.
 Update the independent graph/configuration acceptance values and provenance with
 that evidence. Publication and graph alignment alone do not establish security
 or runtime compatibility.
