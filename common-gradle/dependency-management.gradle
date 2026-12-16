@@ -9,6 +9,8 @@ dependencyManagement {
             mavenBom "org.springframework.boot:spring-boot-dependencies:${toolchainVersions.getProperty('springBootVersion')}"
         }
         // Explicit BOM imports also preserve these family versions in published Maven metadata.
+        mavenBom 'io.netty:netty-bom:4.2.22.Final'
+        mavenBom 'org.mongodb:mongodb-driver-bom:5.14.0'
         mavenBom 'com.fasterxml.jackson:jackson-bom:2.21.8'
         mavenBom 'tools.jackson:jackson-bom:3.1.8'
     }
@@ -42,7 +44,7 @@ dependencyManagement {
             entry 'zookeeper-jute'
         }
         dependency 'at.yawk.lz4:lz4-java:1.11.4'
-        dependency 'com.github.luben:zstd-jni:1.5.7-14'
+        dependency 'com.github.luben:zstd-jni:1.6.0-2'
         dependency 'org.xerial.snappy:snappy-java:1.1.10.10'
         dependencySet(group: 'ch.qos.logback', version: '1.6.6') {
             entry 'logback-classic'
@@ -79,4 +81,35 @@ project.plugins.withId('checkstyle') {
 ext.xlnDependencyManagementConfigured = true
 if (project.ext.has('xlnConfigureManagedGenerators')) {
     project.ext.xlnConfigureManagedGenerators.call()
+}
+
+// The graph reports record the policy bytes even in a checkout without Git metadata.
+ext.sharedBuildSrcProvenance = {
+    def checkout = rootProject.file('buildSrc')
+    def policyFiles = ['common-gradle/toolchain.properties',
+                       'common-gradle/common.gradle',
+                       'common-gradle/boot.gradle',
+                       'common-gradle/deps.gradle',
+                       'common-gradle/dependency-management.gradle',
+                       'common-gradle/plugin-dependency-management.gradle']
+    def hashes = policyFiles.collectEntries { path ->
+        def bytes = new File(checkout, path).bytes
+        [(path): java.security.MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString()]
+    }
+    def readGit = { List<String> arguments ->
+        if (!new File(checkout, '.git').exists()) return null
+        try {
+            def command = providers.exec {
+                workingDir checkout
+                commandLine(['git'] + arguments)
+                ignoreExitValue = true
+            }
+            return command.result.get().exitValue == 0 ? command.standardOutput.asText.get().trim() : null
+        } catch (org.gradle.api.GradleException ignored) {
+            return null
+        }
+    }
+    def revision = readGit(['rev-parse', '--verify', 'HEAD'])
+    def status = revision ? readGit(['status', '--porcelain=v1', '--untracked-files=no', '--'] + policyFiles) : null
+    [revision: revision, policyInputSha256: hashes, policyModified: status == null ? null : !status.empty]
 }
