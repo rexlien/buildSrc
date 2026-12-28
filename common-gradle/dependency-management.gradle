@@ -11,10 +11,11 @@ dependencyManagement {
         // Explicit BOM imports also preserve these family versions in published Maven metadata.
         mavenBom 'io.netty:netty-bom:4.2.22.Final'
         mavenBom 'org.mongodb:mongodb-driver-bom:5.14.0'
-        mavenBom 'com.fasterxml.jackson:jackson-bom:2.21.8'
-        mavenBom 'tools.jackson:jackson-bom:3.1.8'
+        mavenBom 'com.fasterxml.jackson:jackson-bom:2.21.10'
+        mavenBom 'tools.jackson:jackson-bom:3.1.10'
     }
     dependencies {
+        dependency 'org.apache.kafka:kafka-clients:4.4.0'
         dependencySet(group: 'org.apache.httpcomponents', version: '4.5.14') {
             entry 'httpclient'
             entry 'httpmime'
