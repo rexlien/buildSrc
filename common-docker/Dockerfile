@@ -1,19 +1,6 @@
-FROM rlien/rockylinux
+FROM rlien/rockylinux:8.10-openjdk17.0.21.1-20261120@sha256:9df34cd1bdd38ed1dd12178b07de163dbe8bdf1288b28bdf30487c519a1918c4
 
-# Azul's November 2026 update fixes CVE-2026-114938; Rocky's Java 17 RPMs do not yet.
-RUN curl --fail --show-error --location --output /tmp/jdk.tar.gz \
-        https://cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-linux_x64.tar.gz \
-    && echo '2837aee74267e02106ee6006809bb0de23ccfa43bf5005621517194b79975695  /tmp/jdk.tar.gz' | sha256sum --check - \
-    && mkdir -p /opt/java/openjdk \
-    && tar -xzf /tmp/jdk.tar.gz --strip-components=1 -C /opt/java/openjdk \
-    && yum -y --setopt=clean_requirements_on_remove=False remove java-17-openjdk java-17-openjdk-headless \
-    && yum clean all \
-    && rm /tmp/jdk.tar.gz
-ENV JAVA_HOME=/opt/java/openjdk
-ENV PATH="${JAVA_HOME}/bin:${PATH}"
-RUN test -s /etc/pki/java/cacerts \
-    && ln -sfn /etc/pki/java/cacerts "${JAVA_HOME}/lib/security/cacerts"
-
+ENV JAVA_HOME=/usr/lib/jvm/jre-17-openjdk
 ENV TZ=Asia/Taipei
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
