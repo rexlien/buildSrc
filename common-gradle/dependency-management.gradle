@@ -22,7 +22,7 @@ dependencyManagement {
         }
         dependency 'org.apache.httpcomponents:httpcore:4.4.16'
         // Spark's provided graph needs the same security policy as runtime graphs.
-        dependencySet(group: 'io.vertx', version: '4.5.36') {
+        dependencySet(group: 'io.vertx', version: '4.5.38') {
             entry 'vertx-core'
             entry 'vertx-web-client'
             entry 'vertx-web-common'

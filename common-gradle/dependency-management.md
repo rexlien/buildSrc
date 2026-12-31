@@ -187,7 +187,7 @@ Keep the upstream Spark artifacts and existing Scala/public API boundaries.
 
 | Family | Spark baseline | Managed fix |
 | --- | --- | --- |
-| Vert.x core, web-client, web-common, auth-common, uri-template | 4.5.26 | 4.5.36 |
+| Vert.x core, web-client, web-common, auth-common, uri-template | 4.5.26 | 4.5.38 |
 | Ivy | 2.5.3 | 2.6.0 |
 | Parquet column, common, encoding, format-structures, hadoop, jackson, variant | 1.17.0 | 1.18.1 |
 | XMLSchema core | 2.3.1 | 2.3.3 |
@@ -206,6 +206,12 @@ Published Maven Central POMs checked on 2026-11-16:
 - [XMLSchema 2.3.3](https://repo.maven.apache.org/maven2/org/apache/ws/xmlschema/xmlschema-core/2.3.3/xmlschema-core-2.3.3.pom).
 - [ZooKeeper 3.9.6](https://repo.maven.apache.org/maven2/org/apache/zookeeper/zookeeper/3.9.6/zookeeper-3.9.6.pom)
   requires jute from the same release.
+
+The 2026-12-31 follow-up advances the same Vert.x modules together to
+[4.5.38](https://repo.maven.apache.org/maven2/io/vertx/vertx-dependencies/4.5.38/vertx-dependencies-4.5.38.pom).
+This release is the fixed floor on the 4.5 line for the three additional Snyk
+advisories `SNYK-JAVA-IOVERTX-24708872`, `SNYK-JAVA-IOVERTX-24709158`, and
+`SNYK-JAVA-IOVERTX-24709357`.
 
 Snyk advisory fixed floors motivating these selections (all IDs have the
 `SNYK-JAVA-` prefix): Vert.x `IOVERTX-16433278`, `19433234`, `20954498`,
